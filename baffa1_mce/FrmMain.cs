@@ -63,7 +63,7 @@ namespace baffa1_mce
                 "alu_b_src_2", "display_reg_load", "dl_wrt", "dh_wrt", "cl_wrt", "ch_wrt", "bl_wrt", "bh_wrt", "al_wrt", "ah_wrt", "mdr_in_src", "mdr_out_src", "mdr_out_en",
                 "mdrl_wrt", "mdrh_wrt", "tdrl_wrt", "tdrh_wrt", "dil_wrt", "dih_wrt", "sil_wrt", "sih_wrt", "marl_wrt", "marh_wrt", "bpl_wrt", "bph_wrt", "pcl_wrt", "pch_wrt",
                 "spl_wrt", "sph_wrt", "escape_1", "esc_in_src", "int_vector_wrt", "mask_flags_wrt", "mar_in_src", "int_ack", "clear_all_ints", "ptb_wrt", "pagtbl_ram_we", "mdr_to_pagtbl_en",
-                "force_user_ptb", "-", "-", "-", "-", "gl_wrt", "gh_wrt", "imm_0", "imm_1", "imm_2", "imm_3", "imm_4", "imm_5", "imm_6", "imm_7", "-", "-", "-", "-", "-", "-", "-", "-"
+                "force_user_ptb", "ic6_3", "ic6_4", "ic6_5", "ic6_6", "gl_wrt", "gh_wrt", "imm_0", "imm_1", "imm_2", "imm_3", "imm_4", "imm_5", "imm_6", "imm_7", "nmi_ack", "ic2_2", "ic2_3", "ic2_4", "ic2_5", "ic2_6", "ic2_7", "ic2_8"
             };
 
             int[] microcode_enable2 = {
@@ -75,7 +75,7 @@ namespace baffa1_mce
                 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 1,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
                 0, 0, 1, 2, 0, 0, 2, 1, 1, 0, 1, 1,
-                1, 3, 3, 3, 3, 0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3
+                1, 1, 1, 1, 1, 0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1
             };
             microcode_enable = microcode_enable2;
 
@@ -87,6 +87,7 @@ namespace baffa1_mce
             {
                 control_list.Items.Add(s);
             }
+            init_extensions();
             cmbAluOp.SelectedItem = cmbAluOp.Items[0];
             /*
             cmb_next_inst.SelectedItem = cmb_next_inst.Items[0];
@@ -161,148 +162,16 @@ namespace baffa1_mce
 
 
 
+        int bit_of(string name) { return Utils.BoolToInt(control_list.CheckedIndices.Contains(control_list.Items.IndexOf(name))); }
+
+        /// <summary>Mostra no combo a funcao do 74181: indice = ALU_MODE*16 + S (ALU_OP).</summary>
         private void cmbAluOp_update()
         {
-            int index = 0;
             disable_cmb_refresh();
-
-            if (control_list.CheckedIndices.Contains(control_list.Items.IndexOf("alu_op_0")) &&
-            !control_list.CheckedIndices.Contains(control_list.Items.IndexOf("alu_op_1")) &&
-            !control_list.CheckedIndices.Contains(control_list.Items.IndexOf("alu_op_2")) &&
-            control_list.CheckedIndices.Contains(control_list.Items.IndexOf("alu_op_3")) &&
-            !control_list.CheckedIndices.Contains(control_list.Items.IndexOf("alu_mode")))
-            {
-                index = cmbAluOp.Items.IndexOf("plus");
-                if (list_names.SelectedIndex != index)
-                    cmbAluOp.SelectedIndex = index;
-            }
-            else if (!control_list.CheckedIndices.Contains(control_list.Items.IndexOf("alu_op_0")) &&
-                    control_list.CheckedIndices.Contains(control_list.Items.IndexOf("alu_op_1")) &&
-                    control_list.CheckedIndices.Contains(control_list.Items.IndexOf("alu_op_2")) &&
-                    !control_list.CheckedIndices.Contains(control_list.Items.IndexOf("alu_op_3")) &&
-                    !control_list.CheckedIndices.Contains(control_list.Items.IndexOf("alu_mode")))
-            {
-                index = cmbAluOp.Items.IndexOf("minus");
-                if (list_names.SelectedIndex != index)
-                    cmbAluOp.SelectedIndex = index;
-            }
-            else if (control_list.CheckedIndices.Contains(control_list.Items.IndexOf("alu_op_0")) &&
-                    control_list.CheckedIndices.Contains(control_list.Items.IndexOf("alu_op_1")) &&
-                    !control_list.CheckedIndices.Contains(control_list.Items.IndexOf("alu_op_2")) &&
-                    control_list.CheckedIndices.Contains(control_list.Items.IndexOf("alu_op_3")) &&
-                    control_list.CheckedIndices.Contains(control_list.Items.IndexOf("alu_mode")))
-            {
-                index = cmbAluOp.Items.IndexOf("and");
-                if (list_names.SelectedIndex != index)
-                    cmbAluOp.SelectedIndex = index;
-
-            }
-            else if (!control_list.CheckedIndices.Contains(control_list.Items.IndexOf("alu_op_0")) &&
-                    control_list.CheckedIndices.Contains(control_list.Items.IndexOf("alu_op_1")) &&
-                    control_list.CheckedIndices.Contains(control_list.Items.IndexOf("alu_op_2")) &&
-                    control_list.CheckedIndices.Contains(control_list.Items.IndexOf("alu_op_3")) &&
-                    control_list.CheckedIndices.Contains(control_list.Items.IndexOf("alu_mode")))
-            {
-                index = cmbAluOp.Items.IndexOf("or");
-                if (list_names.SelectedIndex != index)
-                    cmbAluOp.SelectedIndex = index;
-
-            }
-            else if (!control_list.CheckedIndices.Contains(control_list.Items.IndexOf("alu_op_0")) &&
-                    control_list.CheckedIndices.Contains(control_list.Items.IndexOf("alu_op_1")) &&
-                    control_list.CheckedIndices.Contains(control_list.Items.IndexOf("alu_op_2")) &&
-                    !control_list.CheckedIndices.Contains(control_list.Items.IndexOf("alu_op_3")) &&
-                    control_list.CheckedIndices.Contains(control_list.Items.IndexOf("alu_mode")))
-            {
-                index = cmbAluOp.Items.IndexOf("xor");
-                if (list_names.SelectedIndex != index)
-                    cmbAluOp.SelectedIndex = index;
-            }
-            else if (control_list.CheckedIndices.Contains(control_list.Items.IndexOf("alu_op_0")) &&
-                    control_list.CheckedIndices.Contains(control_list.Items.IndexOf("alu_op_1")) &&
-                    control_list.CheckedIndices.Contains(control_list.Items.IndexOf("alu_op_2")) &&
-                    control_list.CheckedIndices.Contains(control_list.Items.IndexOf("alu_op_3")) &&
-                    control_list.CheckedIndices.Contains(control_list.Items.IndexOf("alu_mode")))
-            {
-                index = cmbAluOp.Items.IndexOf("A");
-                if (list_names.SelectedIndex != index)
-                    cmbAluOp.SelectedIndex = index;
-
-            }
-            else if (!control_list.CheckedIndices.Contains(control_list.Items.IndexOf("alu_op_0")) &&
-                    control_list.CheckedIndices.Contains(control_list.Items.IndexOf("alu_op_1")) &&
-                    !control_list.CheckedIndices.Contains(control_list.Items.IndexOf("alu_op_2")) &&
-                    control_list.CheckedIndices.Contains(control_list.Items.IndexOf("alu_op_3")) &&
-                    control_list.CheckedIndices.Contains(control_list.Items.IndexOf("alu_mode")))
-            {
-                index = cmbAluOp.Items.IndexOf("B");
-                if (list_names.SelectedIndex != index)
-                    cmbAluOp.SelectedIndex = index;
-            }
-
-            else if (!control_list.CheckedIndices.Contains(control_list.Items.IndexOf("alu_op_0")) &&
-                    !control_list.CheckedIndices.Contains(control_list.Items.IndexOf("alu_op_1")) &&
-                    !control_list.CheckedIndices.Contains(control_list.Items.IndexOf("alu_op_2")) &&
-                    !control_list.CheckedIndices.Contains(control_list.Items.IndexOf("alu_op_3")) &&
-                    control_list.CheckedIndices.Contains(control_list.Items.IndexOf("alu_mode")))
-            {
-                index = cmbAluOp.Items.IndexOf("not A");
-                if (list_names.SelectedIndex != index)
-                    cmbAluOp.SelectedIndex = index;
-
-            }
-            else if (control_list.CheckedIndices.Contains(control_list.Items.IndexOf("alu_op_0")) &&
-                    !control_list.CheckedIndices.Contains(control_list.Items.IndexOf("alu_op_1")) &&
-                    control_list.CheckedIndices.Contains(control_list.Items.IndexOf("alu_op_2")) &&
-                    !control_list.CheckedIndices.Contains(control_list.Items.IndexOf("alu_op_3")) &&
-                    control_list.CheckedIndices.Contains(control_list.Items.IndexOf("alu_mode")))
-            {
-                index = cmbAluOp.Items.IndexOf("not B");
-                if (list_names.SelectedIndex != index)
-                    cmbAluOp.SelectedIndex = index;
-            }
-
-            else if (!control_list.CheckedIndices.Contains(control_list.Items.IndexOf("alu_op_0")) &&
-                    !control_list.CheckedIndices.Contains(control_list.Items.IndexOf("alu_op_1")) &&
-                    control_list.CheckedIndices.Contains(control_list.Items.IndexOf("alu_op_2")) &&
-                    !control_list.CheckedIndices.Contains(control_list.Items.IndexOf("alu_op_3")) &&
-                    control_list.CheckedIndices.Contains(control_list.Items.IndexOf("alu_mode")))
-            {
-                index = cmbAluOp.Items.IndexOf("nand");
-                if (list_names.SelectedIndex != index)
-                    cmbAluOp.SelectedIndex = index;
-
-            }
-            else if (control_list.CheckedIndices.Contains(control_list.Items.IndexOf("alu_op_0")) &&
-                    !control_list.CheckedIndices.Contains(control_list.Items.IndexOf("alu_op_1")) &&
-                    !control_list.CheckedIndices.Contains(control_list.Items.IndexOf("alu_op_2")) &&
-                    !control_list.CheckedIndices.Contains(control_list.Items.IndexOf("alu_op_3")) &&
-                    control_list.CheckedIndices.Contains(control_list.Items.IndexOf("alu_mode")))
-            {
-                index = cmbAluOp.Items.IndexOf("nor");
-                if (list_names.SelectedIndex != index)
-                    cmbAluOp.SelectedIndex = index;
-            }
-
-            else if (control_list.CheckedIndices.Contains(control_list.Items.IndexOf("alu_op_0")) &&
-                    !control_list.CheckedIndices.Contains(control_list.Items.IndexOf("alu_op_1")) &&
-                    !control_list.CheckedIndices.Contains(control_list.Items.IndexOf("alu_op_2")) &&
-                    control_list.CheckedIndices.Contains(control_list.Items.IndexOf("alu_op_3")) &&
-                    control_list.CheckedIndices.Contains(control_list.Items.IndexOf("alu_mode")))
-            {
-                index = cmbAluOp.Items.IndexOf("nxor");
-                if (list_names.SelectedIndex != index)
-                    cmbAluOp.SelectedIndex = index;
-            }
-            else
-            {
-                index = 0;
-                if (list_names.SelectedIndex != index)
-                    cmbAluOp.SelectedIndex = index;
-            }
-
+            int index = bit_of("alu_op_0") | bit_of("alu_op_1") << 1 | bit_of("alu_op_2") << 2 | bit_of("alu_op_3") << 3 | bit_of("alu_mode") << 4;
+            if (cmbAluOp.SelectedIndex != index)
+                cmbAluOp.SelectedIndex = index;
             enable_cmb_refresh();
-
         }
 
         private void update_display()
@@ -432,7 +301,7 @@ namespace baffa1_mce
                   | Utils.BoolToInt(control_list.CheckedIndices.Contains(control_list.Items.IndexOf("offset_5"))) << 5;
 
                 if (control_list.CheckedIndices.Contains(control_list.Items.IndexOf("offset_6")))
-                    offset = offset | (0xFF << 6);
+                    offset = offset - 64;                       // U_OFFSET6 = sinal (7 bits, -64..63)
 
                 //offset = offset | ((offset << 1) & 0x80);
                 if (txtInteger.Text != offset.ToString())
@@ -770,111 +639,14 @@ namespace baffa1_mce
         //[0]
         private void cmbAluOp_SelectedIndexChanged(object sender, EventArgs e)
         {
+            int index = cmbAluOp.SelectedIndex;
+            if (index < 0) return;
             disable_lst_refresh();
-            if (cmbAluOp.Text == "plus")
-            {
-                control_list.SetItemChecked(control_list.Items.IndexOf("alu_op_0"), true);
-                control_list.SetItemChecked(control_list.Items.IndexOf("alu_op_1"), false);
-                control_list.SetItemChecked(control_list.Items.IndexOf("alu_op_2"), false);
-                control_list.SetItemChecked(control_list.Items.IndexOf("alu_op_3"), true);
-                control_list.SetItemChecked(control_list.Items.IndexOf("alu_mode"), false);
-            }
-            else if (cmbAluOp.Text == "minus")
-            {
-                control_list.SetItemChecked(control_list.Items.IndexOf("alu_op_0"), false);
-                control_list.SetItemChecked(control_list.Items.IndexOf("alu_op_1"), true);
-                control_list.SetItemChecked(control_list.Items.IndexOf("alu_op_2"), true);
-                control_list.SetItemChecked(control_list.Items.IndexOf("alu_op_3"), false);
-                control_list.SetItemChecked(control_list.Items.IndexOf("alu_mode"), false);
-            }
-            else if (cmbAluOp.Text == "and")
-            {
-                control_list.SetItemChecked(control_list.Items.IndexOf("alu_op_0"), true);
-                control_list.SetItemChecked(control_list.Items.IndexOf("alu_op_1"), true);
-                control_list.SetItemChecked(control_list.Items.IndexOf("alu_op_2"), false);
-                control_list.SetItemChecked(control_list.Items.IndexOf("alu_op_3"), true);
-                control_list.SetItemChecked(control_list.Items.IndexOf("alu_mode"), true);
-            }
-            else if (cmbAluOp.Text == "or")
-            {
-                control_list.SetItemChecked(control_list.Items.IndexOf("alu_op_0"), false);
-                control_list.SetItemChecked(control_list.Items.IndexOf("alu_op_1"), true);
-                control_list.SetItemChecked(control_list.Items.IndexOf("alu_op_2"), true);
-                control_list.SetItemChecked(control_list.Items.IndexOf("alu_op_3"), true);
-                control_list.SetItemChecked(control_list.Items.IndexOf("alu_mode"), true);
-            }
-            else if (cmbAluOp.Text == "xor")
-            {
-                control_list.SetItemChecked(control_list.Items.IndexOf("alu_op_0"), false);
-                control_list.SetItemChecked(control_list.Items.IndexOf("alu_op_1"), true);
-                control_list.SetItemChecked(control_list.Items.IndexOf("alu_op_2"), true);
-                control_list.SetItemChecked(control_list.Items.IndexOf("alu_op_3"), false);
-                control_list.SetItemChecked(control_list.Items.IndexOf("alu_mode"), true);
-            }
-            else if (cmbAluOp.Text == "A")
-            {
-                control_list.SetItemChecked(control_list.Items.IndexOf("alu_op_0"), true);
-                control_list.SetItemChecked(control_list.Items.IndexOf("alu_op_1"), true);
-                control_list.SetItemChecked(control_list.Items.IndexOf("alu_op_2"), true);
-                control_list.SetItemChecked(control_list.Items.IndexOf("alu_op_3"), true);
-                control_list.SetItemChecked(control_list.Items.IndexOf("alu_mode"), true);
-            }
-            else if (cmbAluOp.Text == "B")
-            {
-                control_list.SetItemChecked(control_list.Items.IndexOf("alu_op_0"), false);
-                control_list.SetItemChecked(control_list.Items.IndexOf("alu_op_1"), true);
-                control_list.SetItemChecked(control_list.Items.IndexOf("alu_op_2"), false);
-                control_list.SetItemChecked(control_list.Items.IndexOf("alu_op_3"), true);
-                control_list.SetItemChecked(control_list.Items.IndexOf("alu_mode"), true);
-            }
-            else if (cmbAluOp.Text == "not A")
-            {
-                control_list.SetItemChecked(control_list.Items.IndexOf("alu_op_0"), false);
-                control_list.SetItemChecked(control_list.Items.IndexOf("alu_op_1"), false);
-                control_list.SetItemChecked(control_list.Items.IndexOf("alu_op_2"), false);
-                control_list.SetItemChecked(control_list.Items.IndexOf("alu_op_3"), false);
-                control_list.SetItemChecked(control_list.Items.IndexOf("alu_mode"), true);
-            }
-            else if (cmbAluOp.Text == "not B")
-            {
-                control_list.SetItemChecked(control_list.Items.IndexOf("alu_op_0"), true);
-                control_list.SetItemChecked(control_list.Items.IndexOf("alu_op_1"), false);
-                control_list.SetItemChecked(control_list.Items.IndexOf("alu_op_2"), true);
-                control_list.SetItemChecked(control_list.Items.IndexOf("alu_op_3"), false);
-                control_list.SetItemChecked(control_list.Items.IndexOf("alu_mode"), true);
-            }
-            else if (cmbAluOp.Text == "nand")
-            {
-                control_list.SetItemChecked(control_list.Items.IndexOf("alu_op_0"), false);
-                control_list.SetItemChecked(control_list.Items.IndexOf("alu_op_1"), false);
-                control_list.SetItemChecked(control_list.Items.IndexOf("alu_op_2"), true);
-                control_list.SetItemChecked(control_list.Items.IndexOf("alu_op_3"), false);
-                control_list.SetItemChecked(control_list.Items.IndexOf("alu_mode"), true);
-            }
-            else if (cmbAluOp.Text == "nor")
-            {
-                control_list.SetItemChecked(control_list.Items.IndexOf("alu_op_0"), true);
-                control_list.SetItemChecked(control_list.Items.IndexOf("alu_op_1"), false);
-                control_list.SetItemChecked(control_list.Items.IndexOf("alu_op_2"), false);
-                control_list.SetItemChecked(control_list.Items.IndexOf("alu_op_3"), false);
-                control_list.SetItemChecked(control_list.Items.IndexOf("alu_mode"), true);
-            }
-            else if (cmbAluOp.Text == "nxor")
-            {
-                control_list.SetItemChecked(control_list.Items.IndexOf("alu_op_0"), true);
-                control_list.SetItemChecked(control_list.Items.IndexOf("alu_op_1"), false);
-                control_list.SetItemChecked(control_list.Items.IndexOf("alu_op_2"), false);
-                control_list.SetItemChecked(control_list.Items.IndexOf("alu_op_3"), true);
-                control_list.SetItemChecked(control_list.Items.IndexOf("alu_mode"), true);
-            }
-            else
-            {
-                control_list.SetItemChecked(control_list.Items.IndexOf("alu_op_0"), false);
-                control_list.SetItemChecked(control_list.Items.IndexOf("alu_op_1"), false);
-                control_list.SetItemChecked(control_list.Items.IndexOf("alu_op_2"), false);
-                control_list.SetItemChecked(control_list.Items.IndexOf("alu_op_3"), false);
-                control_list.SetItemChecked(control_list.Items.IndexOf("alu_mode"), false);
-            }
+            control_list.SetItemChecked(control_list.Items.IndexOf("alu_op_0"), (index & 0x01) != 0);
+            control_list.SetItemChecked(control_list.Items.IndexOf("alu_op_1"), (index & 0x02) != 0);
+            control_list.SetItemChecked(control_list.Items.IndexOf("alu_op_2"), (index & 0x04) != 0);
+            control_list.SetItemChecked(control_list.Items.IndexOf("alu_op_3"), (index & 0x08) != 0);
+            control_list.SetItemChecked(control_list.Items.IndexOf("alu_mode"), (index & 0x10) != 0);
             enable_lst_refresh();
             write_cycle();
         }
@@ -1354,7 +1126,7 @@ namespace baffa1_mce
 
         private void Form1_FormClosing(object sender, FormClosingEventArgs e)
         {
-            IniFile ini = new IniFile(System.Environment.CurrentDirectory + "\\" + "config.ini");
+            IniFile ini = new IniFile(Path.Combine(System.Environment.CurrentDirectory, "config.ini"));
             ini.IniWriteValue("main", "main_tab_index", tabControl1.SelectedIndex.ToString());
         }
 
@@ -1362,7 +1134,7 @@ namespace baffa1_mce
         {
             int main_tab_index;
 
-            IniFile ini = new IniFile(System.Environment.CurrentDirectory + "\\" + "config.ini");
+            IniFile ini = new IniFile(Path.Combine(System.Environment.CurrentDirectory, "config.ini"));
             try
             {
                 main_tab_index = int.Parse(ini.IniReadValue("main", "main_tab_index"));
@@ -1374,10 +1146,8 @@ namespace baffa1_mce
             try
             {
                 String current_filename = ini.IniReadValue("general", "last_microcode_open");
-                if (current_filename.LastIndexOf("\\") > -1)
-                    rommgr.working_folder = current_filename.Substring(0, current_filename.LastIndexOf("\\"));
-                else
-                    rommgr.working_folder = System.Environment.CurrentDirectory;
+                string dir = current_filename.Trim() != "" ? Path.GetDirectoryName(current_filename) : "";
+                rommgr.working_folder = string.IsNullOrEmpty(dir) ? System.Environment.CurrentDirectory : dir;
 
             }
             catch { }
@@ -1448,18 +1218,18 @@ namespace baffa1_mce
 
             string filename = "";
 
-            IniFile ini = new IniFile(System.Environment.CurrentDirectory + "\\" + "config.ini");
+            IniFile ini = new IniFile(Path.Combine(System.Environment.CurrentDirectory, "config.ini"));
             //filename = ini.IniReadValue("general", "last_microcode_open");
 
             openFileDialog1.FileName = filename;
             openFileDialog1.Filter = "Rom files (rom*.*)|rom*.*|All files (*.*)|*.*";
-            saveFileDialog1.InitialDirectory = rommgr.working_folder;
+            openFileDialog1.InitialDirectory = rommgr.working_folder;
 
             if (openFileDialog1.ShowDialog() == DialogResult.OK)
             {
                 filename = openFileDialog1.FileName;
 
-                //IniFile ini = new IniFile(System.Environment.CurrentDirectory + "\\" + "config.ini");
+                //IniFile ini = new IniFile(Path.Combine(System.Environment.CurrentDirectory, "config.ini"));
                 ini.IniWriteValue("general", "last_microcode_open", filename);
 
                 if (ReadFile(filename))
@@ -1480,7 +1250,7 @@ namespace baffa1_mce
 
             string filename = "";
 
-            IniFile ini = new IniFile(System.Environment.CurrentDirectory + "\\" + "config.ini");
+            IniFile ini = new IniFile(Path.Combine(System.Environment.CurrentDirectory, "config.ini"));
             filename = ini.IniReadValue("general", "last_microcode_open");
 
             if (filename.Trim() != "")
@@ -1506,7 +1276,7 @@ namespace baffa1_mce
             {
                 string filename = saveFileDialog1.FileName;
 
-                IniFile ini = new IniFile(System.Environment.CurrentDirectory + "\\" + "config.ini");
+                IniFile ini = new IniFile(Path.Combine(System.Environment.CurrentDirectory, "config.ini"));
                 ini.IniWriteValue("general", "last_microcode_open", filename);
 
                 if (SaveFile(filename))
@@ -1798,12 +1568,130 @@ namespace baffa1_mce
 
 
         /*******************************************/
+        // Extensoes: listas dos combos conforme o esquematico, U_ESCAPE_1 e descricao automatica
+        /*******************************************/
+
+        ToolStripMenuItem mnu_escape1;
+
+        void set_items(ComboBox c, params string[] items)
+        {
+            c.Items.Clear();
+            c.Items.AddRange(items);
+        }
+
+        void init_extensions()
+        {
+            // Campos de 3 bits precisam de 8 entradas (o editor antigo quebrava com valores fora da lista).
+            set_items(cmb_alu_b_mux, "immediate", "immediate (1)", "immediate (2)", "immediate (3)", "mdr_l", "mdr_h", "tdr_l", "tdr_h");
+            set_items(cmb_alu_cf_in, "vcc (no carry)", "cf", "u_cf", "gnd (carry)", "~vcc = gnd (carry)", "~cf", "~u_cf", "~gnd = vcc (no carry)");
+            set_items(cmb_cf_in, "unchanged", "ALU Final CF", "ALU_OUTPUT_0", "ZBUS_1", "ALU_OUTPUT_7", "GND (clear)", "GND (6)", "GND (7)");
+            set_items(cmb_of_in, "unchanged", "ALU_OF", "ZBUS_7", "ZBUS_3", "(U_SF) XOR (ZBUS_7)", "GND (clear)", "GND (6)", "GND (7)");
+            set_items(cmb_shift_src, "gnd", "uCF", "CF", "ALU Result [0]", "ALU Result [7]", "vcc", "vcc (6)", "vcc (7)");
+            set_items(cmb_cond_sel, "zf", "cf / LU", "sf", "of", "L", "LE", "LEU", "DMA_REQ", "STATUS_MODE", "WAIT", "INT_PENDING",
+                      "EXT_INPUT", "STATUS_DIR", "DISPLAY_LOAD", "IC_CMP2.D6 (NMI_PEND na ECO-01)", "IC_CMP2.D7",
+                      "~zf", "~cf / GEU", "~sf", "~of", "GE", "G", "GU", "~DMA_REQ", "~STATUS_MODE", "~WAIT", "~INT_PENDING",
+                      "~EXT_INPUT", "~STATUS_DIR", "~DISPLAY_LOAD", "~IC_CMP2.D6 (~NMI_PEND)", "~IC_CMP2.D7");
+            string[] alu = new string[32];
+            for (int m = 0; m < 2; m++)
+                for (int op = 0; op < 16; op++)
+                    alu[m * 16 + op] = string.Format("{0} {1:X}: {2}", m == 0 ? "arith" : "logic", op, baffa_1_emul.MicrowordText.AluFunction(op, m).Substring(3));
+            alu[0x09] += "  (plus)"; alu[0x06] += "  (minus)"; alu[0x1B] += "  (and)"; alu[0x1E] += "  (or)";
+            alu[0x16] += "  (xor)"; alu[0x1F] += "  (A)"; alu[0x1A] += "  (B)"; alu[0x10] += "  (not A)";
+            set_items(cmbAluOp, alu);
+
+            // U_ESCAPE_1: fio do desenho (IC_SEQ_03 pino 11). A placa montada nao tem; o microcodigo Z80 precisa.
+            mnu_escape1 = new ToolStripMenuItem("U_ESCAPE_1 wired in debugger (Z80 microcode)");
+            mnu_escape1.CheckOnClick = true;
+            try
+            {
+                IniFile ini = new IniFile(Path.Combine(System.Environment.CurrentDirectory, "config.ini"));
+                mnu_escape1.Checked = ini.IniReadValue("debugger", "escape1") == "1";
+            }
+            catch { }
+            mnu_escape1.CheckedChanged += delegate
+            {
+                try
+                {
+                    IniFile ini = new IniFile(Path.Combine(System.Environment.CurrentDirectory, "config.ini"));
+                    ini.IniWriteValue("debugger", "escape1", mnu_escape1.Checked ? "1" : "0");
+                }
+                catch { }
+                md.M.opt.EnableEscape1 = mnu_escape1.Checked;
+            };
+            settingsToolStripMenuItem.DropDownItems.Add(mnu_escape1);
+
+            ToolStripMenuItem d1 = new ToolStripMenuItem("Describe Current Step from Bits");
+            d1.ShortcutKeys = Keys.Control | Keys.D;
+            d1.Click += delegate { describe_current_step(); };
+            ToolStripMenuItem d2 = new ToolStripMenuItem("Describe Steps without Description");
+            d2.Click += delegate { describe_missing_steps(); };
+            toolsToolStripMenuItem.DropDownItems.Add(new ToolStripSeparator());
+            toolsToolStripMenuItem.DropDownItems.Add(d1);
+            toolsToolStripMenuItem.DropDownItems.Add(d2);
+        }
+
+        byte[] word_at(int cycle)
+        {
+            byte[] w = new byte[RomManager.NBR_ROMS];
+            for (int i = 0; i < RomManager.NBR_ROMS; i++) w[i] = rommgr.ROMS[i][cycle];
+            return w;
+        }
+
+        string describe_word(int cycle)
+        {
+            return string.Join("\r\n", baffa_1_emul.MicrowordText.Describe(word_at(cycle), cycle).ToArray());
+        }
+
+        /// <summary>Troca a descricao do passo atual pela decodificacao dos bits (o texto antigo fica como comentario).</summary>
+        void describe_current_step()
+        {
+            if (mnu_readonly.Checked) return;
+            string old = rommgr.info[cycle_nbr] ?? "";
+            string text = describe_word(cycle_nbr);
+            if (old.Trim() != "")
+            {
+                List<string> c = new List<string>();
+                foreach (string l in old.Replace("\r\n", "\n").Split('\n'))
+                    if (l.Trim() != "" && !text.Contains(l.Trim())) c.Add(l.StartsWith(";") ? l : "; " + l);
+                if (c.Count > 0) text += "\r\n" + string.Join("\r\n", c.ToArray());
+            }
+            if (text.Length > 255) text = text.Substring(0, 255);
+            rommgr.info[cycle_nbr] = text;
+            memo_info.Text = text;
+            update_display();
+            send_msg("Step described from microcode bits.");
+        }
+
+        /// <summary>Preenche a descricao de todo passo que tem micro-palavra diferente da vazia e nenhum texto.</summary>
+        void describe_missing_steps()
+        {
+            if (mnu_readonly.Checked) return;
+            byte[] blank = new byte[RomManager.NBR_ROMS];
+            RomManager tmp = new RomManager(); tmp.Clear(); tmp.ResetLists(0);
+            for (int i = 0; i < RomManager.NBR_ROMS; i++) blank[i] = tmp.ROMS[i][0];
+            int count = 0;
+            for (int a = 0; a < RomManager.TOTAL_CYCLES; a++)
+            {
+                if ((rommgr.info[a] ?? "").Trim() != "") continue;
+                byte[] w = word_at(a);
+                bool isBlank = true;
+                for (int i = 0; i < RomManager.NBR_ROMS; i++)
+                    if (w[i] != blank[i] && !(i == 10 && (w[i] & 0x7F) == (blank[i] & 0x7F))) { isBlank = false; break; }
+                if (isBlank) continue;
+                string t = describe_word(a);
+                rommgr.info[a] = t.Length > 255 ? t.Substring(0, 255) : t;
+                count++;
+            }
+            update_display();
+            send_msg(count + " step(s) described from microcode bits.");
+        }
+
+        /*******************************************/
         /*******************************************/
         // DEBUG MICROCODE
         /*******************************************/
         /*******************************************/
 
-        baffa_1_emul.Baffa1_MicrocodeDebuger md = new baffa_1_emul.Baffa1_MicrocodeDebuger();
 
         private void textBox33_Validated(object sender, EventArgs e)
         {
@@ -1825,367 +1713,139 @@ namespace baffa1_mce
                 ((TextBox)sender).Text = "";
         }
 
+        // Depurador: o mesmo nucleo do emulador baffa-1_emul (porte do baffa1emu, fiel ao esquematico).
+        baffa_1_emul.MicrocodeDebugger md = new baffa_1_emul.MicrocodeDebugger();
+
+        /// <summary>Pares (registrador da maquina, caixa de texto) mostrados na aba de depuracao.</summary>
+        KeyValuePair<string, TextBox>[] debug_regs()
+        {
+            return new[] {
+                Reg("AH", txtAh), Reg("AL", txtAl), Reg("BH", txtBh), Reg("BL", txtBl),
+                Reg("CH", txtCh), Reg("CL", txtCl), Reg("DH", txtDh), Reg("DL", txtDl),
+                Reg("GH", txtGh), Reg("GL", txtGl), Reg("BPH", txtBPh), Reg("BPL", txtBPl),
+                Reg("SPH", txtSPh), Reg("SPL", txtSPl), Reg("SSPH", txtSSPh), Reg("SSPL", txtSSPl),
+                Reg("SIH", txtSIh), Reg("SIL", txtSIl), Reg("DIH", txtDIh), Reg("DIL", txtDIl),
+                Reg("PCH", txtPCh), Reg("PCL", txtPCl), Reg("MSWH", txtMSWh), Reg("MSWL", txtMSWl),
+                Reg("PTB", txtPTB), Reg("TDRH", txtTDRh), Reg("TDRL", txtTDRl), Reg("INT_MASKS", txtIntMasks),
+                Reg("MARH", txtMARh), Reg("MARL", txtMARl), Reg("MDRH", txtMDRh), Reg("MDRL", txtMDRl) };
+        }
+        static KeyValuePair<string, TextBox> Reg(string n, TextBox t) { return new KeyValuePair<string, TextBox>(n, t); }
+
+        void debug_init()
+        {
+            md.Log = delegate (string text)
+            {
+                // mantem o log com no maximo ~200 KB para a caixa de texto continuar rapida
+                if (txtCyclesLog.TextLength + text.Length > 200000)
+                {
+                    string t = txtCyclesLog.Text;
+                    txtCyclesLog.Text = t.Substring(Math.Max(0, t.Length - 100000));
+                }
+                txtCyclesLog.AppendText(text);
+            };
+        }
+
+        void debug_regs_to_machine()
+        {
+            foreach (var r in debug_regs())
+            {
+                byte v;
+                if (byte.TryParse(r.Value.Text.Trim(), System.Globalization.NumberStyles.HexNumber, null, out v))
+                    md.M.s.Set(r.Key, v);
+            }
+            md.M.Settle();
+        }
+
+        void debug_machine_to_regs()
+        {
+            foreach (var r in debug_regs())
+                r.Value.Text = md.M.s.Get(r.Key).ToString("X2");
+            txtOpcode.Text = md.CurrentOpcode.ToString("X2");
+            txtCycle.Text = md.CurrentCycle.ToString("X2");
+            txtMemoryDump.Text = md.MemoryDump((uint)(md.M.s.PC & 0xFFF0), 256);
+        }
+
+        bool debug_check_roms()
+        {
+            if (md.HasRoms) return true;
+            txtCyclesLog.AppendText("Sem microcodigo: use Sync Roms para carregar o microcodigo do editor.\r\n");
+            return false;
+        }
+
         private void btnDebugReset_Click(object sender, EventArgs e)
         {
-
-            txtCycle.Text = "00";
-            txtOpcode.Text = "00";
-
-            txtAh.Text = "00";
-            txtAl.Text = "00";
-
-            txtBh.Text = "00";
-            txtBl.Text = "00";
-
-            txtCh.Text = "00";
-            txtCl.Text = "00";
-
-            txtDh.Text = "00";
-            txtDl.Text = "00";
-
-            txtGh.Text = "00";
-            txtGl.Text = "00";
-
-
-            txtBPh.Text = "00";
-            txtBPl.Text = "00";
-
-            txtSPh.Text = "00";
-            txtSPl.Text = "00";
-
-            txtSSPh.Text = "00";
-            txtSSPl.Text = "00";
-
-
-            txtSIh.Text = "00";
-            txtSIl.Text = "00";
-
-            txtDIh.Text = "00";
-            txtDIl.Text = "00";
-
-            txtPCh.Text = "00";
-            txtPCl.Text = "00";
-
-
-            txtMSWh.Text = "00";
-            txtMSWl.Text = "00";
-
-            txtPTB.Text = "00";
-
-
-            txtTDRh.Text = "00";
-            txtTDRl.Text = "00";
-
-            txtIntMasks.Text = "00";
-
-
-            txtMARh.Text = "00";
-            txtMARl.Text = "00";
-
-            txtMDRh.Text = "00";
-            txtMDRl.Text = "00";
-
-
-            
+            if (md.Log == null) debug_init();
+            md.M.opt.EnableEscape1 = mnu_escape1.Checked;
+            md.Reset();
             txtCyclesLog.Text = "";
-            txtMemoryDump.Text = "";
-
-            md.Init(this.txtCyclesLog);
+            debug_machine_to_regs();
+            txtCyclesLog.AppendText(md.HasRoms ? "RESET (4 ciclos). U_ESCAPE_1 " + (mnu_escape1.Checked ? "ligado" : "desligado") + "\r\n"
+                                               : "Sem microcodigo carregado: use Sync Roms.\r\n");
         }
 
         private void btnDump_Click(object sender, EventArgs e)
         {
-            txtMemoryDump.Text = md.cpu.memory.GetMainMemoryDump(md.cpu.registers);
+            uint start = (uint)(md.M.s.MAR & 0xFFF0);
+            txtMemoryDump.Text = "MAR = " + md.M.s.MAR.ToString("X4") + "\r\n" + md.MemoryDump(start, 256) +
+                                 "\r\nPC = " + md.M.s.PC.ToString("X4") + "\r\n" + md.MemoryDump((uint)(md.M.s.PC & 0xFFF0), 256);
         }
 
+        /// <summary>Executa ate o proximo despacho de opcode.</summary>
         private void btnDbgRun_Click(object sender, EventArgs e)
         {
-            if (md.cpu.microcode.rom.roms == null || md.cpu.microcode.rom.roms.Length == 0 || md.cpu.microcode.rom.roms[0].Length == 0)
-            {
-                txtCyclesLog.Text = "Error... no roms loaded";
-                return;
-            }
-
+            if (!debug_check_roms()) return;
             btnDbgRun.Enabled = false;
-
-            md.cpu.registers.Ah.Set((byte)Convert.ToInt16(txtAh.Text, 16));
-            md.cpu.registers.Al.Set((byte)Convert.ToInt16(txtAl.Text, 16));
-
-            md.cpu.registers.Bh.Set((byte)Convert.ToInt16(txtBh.Text, 16));
-            md.cpu.registers.Bl.Set((byte)Convert.ToInt16(txtBl.Text, 16));
-
-            md.cpu.registers.Ch.Set((byte)Convert.ToInt16(txtCh.Text, 16));
-            md.cpu.registers.Cl.Set((byte)Convert.ToInt16(txtCl.Text, 16));
-
-            md.cpu.registers.Dh.Set((byte)Convert.ToInt16(txtDh.Text, 16));
-            md.cpu.registers.Dl.Set((byte)Convert.ToInt16(txtDl.Text, 16));
-
-            md.cpu.registers.Gh.Set((byte)Convert.ToInt16(txtGh.Text, 16));
-            md.cpu.registers.Gl.Set((byte)Convert.ToInt16(txtGl.Text, 16));
-
-
-            md.cpu.registers.BPh.Set((byte)Convert.ToInt16(txtBPh.Text, 16));
-            md.cpu.registers.BPl.Set((byte)Convert.ToInt16(txtBPl.Text, 16));
-
-            md.cpu.registers.SPh.Set((byte)Convert.ToInt16(txtSPh.Text, 16));
-            md.cpu.registers.SPl.Set((byte)Convert.ToInt16(txtSPl.Text, 16));
-
-            md.cpu.registers.SSPh.Set((byte)Convert.ToInt16(txtSSPh.Text, 16));
-            md.cpu.registers.SSPl.Set((byte)Convert.ToInt16(txtSSPl.Text, 16));
-
-
-            md.cpu.registers.SIh.Set((byte)Convert.ToInt16(txtSIh.Text, 16));
-            md.cpu.registers.SIl.Set((byte)Convert.ToInt16(txtSIl.Text, 16));
-
-            md.cpu.registers.DIh.Set((byte)Convert.ToInt16(txtDIh.Text, 16));
-            md.cpu.registers.DIl.Set((byte)Convert.ToInt16(txtDIl.Text, 16));
-
-            md.cpu.registers.PCh.Set((byte)Convert.ToInt16(txtPCh.Text, 16));
-            md.cpu.registers.PCl.Set((byte)Convert.ToInt16(txtPCl.Text, 16));
-
-
-            md.cpu.registers.MSWh.Set((byte)Convert.ToInt16(txtMSWh.Text, 16));
-            md.cpu.registers.MSWl.Set((byte)Convert.ToInt16(txtMSWl.Text, 16));
-
-            md.cpu.registers.PTB.Set((byte)Convert.ToInt16(txtPTB.Text, 16));
-
-
-            md.cpu.registers.TDRh.Set((byte)Convert.ToInt16(txtTDRh.Text, 16));
-            md.cpu.registers.TDRl.Set((byte)Convert.ToInt16(txtTDRl.Text, 16));
-
-            md.cpu.registers.INT_MASKS.Set((byte)Convert.ToInt16(txtIntMasks.Text, 16));
-
-
-            md.cpu.registers.MARh.Set((byte)Convert.ToInt16(txtMARh.Text, 16));
-            md.cpu.registers.MARl.Set((byte)Convert.ToInt16(txtMARl.Text, 16));
-
-            md.cpu.registers.MDRh.Set((byte)Convert.ToInt16(txtMDRh.Text, 16));
-            md.cpu.registers.MDRl.Set((byte)Convert.ToInt16(txtMDRl.Text, 16));
-
-            md.RunOpcode();
-            txtMemoryDump.Text = md.cpu.memory.GetMainMemory(md.cpu.registers);
-
-
-            txtAh.Text = md.cpu.registers.Ah.Value().ToString("X2").PadLeft(2,'0');
-            txtAl.Text = md.cpu.registers.Al.Value().ToString("X2").PadLeft(2, '0');
-
-            txtBh.Text = md.cpu.registers.Bh.Value().ToString("X2").PadLeft(2, '0');
-            txtBl.Text = md.cpu.registers.Bl.Value().ToString("X2").PadLeft(2, '0');
-
-            txtCh.Text = md.cpu.registers.Ch.Value().ToString("X2").PadLeft(2,'0');
-            txtCl.Text = md.cpu.registers.Cl.Value().ToString("X2").PadLeft(2, '0');
-
-            txtDh.Text = md.cpu.registers.Dh.Value().ToString("X2").PadLeft(2, '0');
-            txtDl.Text = md.cpu.registers.Dl.Value().ToString("X2").PadLeft(2, '0');
-
-            txtGh.Text = md.cpu.registers.Gh.Value().ToString("X2").PadLeft(2, '0');
-            txtGl.Text = md.cpu.registers.Gl.Value().ToString("X2").PadLeft(2, '0');
-
-
-            txtBPh.Text = md.cpu.registers.BPh.Value().ToString("X2").PadLeft(2, '0');
-            txtBPl.Text = md.cpu.registers.BPl.Value().ToString("X2").PadLeft(2, '0');
-
-            txtSPh.Text = md.cpu.registers.SPh.Value().ToString("X2").PadLeft(2, '0');
-            txtSPl.Text = md.cpu.registers.SPl.Value().ToString("X2").PadLeft(2, '0');
-
-            txtSSPh.Text = md.cpu.registers.SSPh.Value().ToString("X2").PadLeft(2, '0');
-            txtSSPl.Text = md.cpu.registers.SSPl.Value().ToString("X2").PadLeft(2, '0');
-
-
-            txtSIh.Text = md.cpu.registers.SIh.Value().ToString("X2").PadLeft(2, '0');
-            txtSIl.Text = md.cpu.registers.SIl.Value().ToString("X2").PadLeft(2, '0');
-
-            txtDIh.Text = md.cpu.registers.DIh.Value().ToString("X2").PadLeft(2, '0');
-            txtDIl.Text = md.cpu.registers.DIl.Value().ToString("X2").PadLeft(2, '0');
-
-            txtPCh.Text = md.cpu.registers.PCh.Value().ToString("X2").PadLeft(2, '0');
-            txtPCl.Text = md.cpu.registers.PCl.Value().ToString("X2").PadLeft(2, '0');
-
-
-            txtMSWh.Text = md.cpu.registers.MSWh.Value().ToString("X2").PadLeft(2, '0');
-            txtMSWl.Text = md.cpu.registers.MSWl.Value().ToString("X2").PadLeft(2, '0');
-
-            txtPTB.Text = md.cpu.registers.PTB.Value().ToString("X2").PadLeft(2, '0');
-
-
-            txtTDRh.Text = md.cpu.registers.TDRh.Value().ToString("X2").PadLeft(2, '0');
-            txtTDRl.Text = md.cpu.registers.TDRl.Value().ToString("X2").PadLeft(2, '0');
-
-            txtIntMasks.Text = md.cpu.registers.INT_MASKS.Value().ToString("X2").PadLeft(2, '0');
-
-
-            txtMARh.Text = md.cpu.registers.MARh.Value().ToString("X2").PadLeft(2, '0');
-            txtMARl.Text = md.cpu.registers.MARl.Value().ToString("X2").PadLeft(2, '0');
-
-            txtMDRh.Text = md.cpu.registers.MDRh.Value().ToString("X2").PadLeft(2, '0');
-            txtMDRl.Text = md.cpu.registers.MDRl.Value().ToString("X2").PadLeft(2, '0');
-
-            txtOpcode.Text = md.get_current_opcode().ToString("X2").PadLeft(2, '0');
-            txtCycle.Text = md.get_current_opcode_cycle().ToString("X2").PadLeft(2, '0');
-
-            btnDbgRun.Enabled = true;
+            try
+            {
+                debug_regs_to_machine();
+                md.StepInstruction();
+                debug_machine_to_regs();
+            }
+            finally { btnDbgRun.Enabled = true; }
         }
-
-
 
         public byte[] HexStringToByteArray(String hex)
         {
-            int NumberChars = hex.Length;
+            hex = Regex.Replace(hex, "[^0-9A-Fa-f]", "");
+            int NumberChars = hex.Length & ~1;
             byte[] bytes = new byte[NumberChars / 2];
             for (int i = 0; i < NumberChars; i += 2)
                 bytes[i / 2] = Convert.ToByte(hex.Substring(i, 2), 16);
             return bytes;
         }
 
-
+        /// <summary>Grava o codigo hexadecimal digitado na BIOS (endereco 0000) e reinicia.</summary>
         private void btnDbgLoad_Click(object sender, EventArgs e)
         {
-            try
-            {
-                byte[] code = HexStringToByteArray(txtDebugInput.Text);
-                for (int i = 0; i < code.Length && i < md.cpu.memory.mem_bios.Length; i++)
-                    md.cpu.memory.mem_bios[i] = code[i];
-            }
-            catch
-            {
-
-            }
-            txtMemoryDump.Text = md.cpu.memory.GetMainMemory(md.cpu.registers);
+            byte[] code;
+            try { code = HexStringToByteArray(txtDebugInput.Text); }
+            catch (FormatException) { txtCyclesLog.AppendText("Hexadecimal invalido.\r\n"); return; }
+            md.LoadBios(code);
+            btnDebugReset_Click(sender, e);
+            txtCyclesLog.AppendText(code.Length + " bytes gravados na BIOS em 0000.\r\n");
         }
 
+        /// <summary>Um micro-ciclo.</summary>
         private void btnDbgStep_Click(object sender, EventArgs e)
         {
-
-            if(md.cpu.microcode.rom.roms == null || md.cpu.microcode.rom.roms.Length == 0 || md.cpu.microcode.rom.roms[0].Length == 0)
-            {
-                txtCyclesLog.Text = "Error... no roms loaded\r\n";
-                return;
-            }
-
+            if (!debug_check_roms()) return;
             btnDbgStep.Enabled = false;
-            md.cpu.registers.Ah.Set((byte)Convert.ToInt16(txtAh.Text, 16));
-            md.cpu.registers.Al.Set((byte)Convert.ToInt16(txtAl.Text, 16));
-
-            md.cpu.registers.Bh.Set((byte)Convert.ToInt16(txtBh.Text, 16));
-            md.cpu.registers.Bl.Set((byte)Convert.ToInt16(txtBl.Text, 16));
-
-            md.cpu.registers.Ch.Set((byte)Convert.ToInt16(txtCh.Text, 16));
-            md.cpu.registers.Cl.Set((byte)Convert.ToInt16(txtCl.Text, 16));
-
-            md.cpu.registers.Dh.Set((byte)Convert.ToInt16(txtDh.Text, 16));
-            md.cpu.registers.Dl.Set((byte)Convert.ToInt16(txtDl.Text, 16));
-
-            md.cpu.registers.Gh.Set((byte)Convert.ToInt16(txtGh.Text, 16));
-            md.cpu.registers.Gl.Set((byte)Convert.ToInt16(txtGl.Text, 16));
-
-
-            md.cpu.registers.BPh.Set((byte)Convert.ToInt16(txtBPh.Text, 16));
-            md.cpu.registers.BPl.Set((byte)Convert.ToInt16(txtBPl.Text, 16));
-
-            md.cpu.registers.SPh.Set((byte)Convert.ToInt16(txtSPh.Text, 16));
-            md.cpu.registers.SPl.Set((byte)Convert.ToInt16(txtSPl.Text, 16));
-
-            md.cpu.registers.SSPh.Set((byte)Convert.ToInt16(txtSSPh.Text, 16));
-            md.cpu.registers.SSPl.Set((byte)Convert.ToInt16(txtSSPl.Text, 16));
-
-
-            md.cpu.registers.SIh.Set((byte)Convert.ToInt16(txtSIh.Text, 16));
-            md.cpu.registers.SIl.Set((byte)Convert.ToInt16(txtSIl.Text, 16));
-
-            md.cpu.registers.DIh.Set((byte)Convert.ToInt16(txtDIh.Text, 16));
-            md.cpu.registers.DIl.Set((byte)Convert.ToInt16(txtDIl.Text, 16));
-
-            md.cpu.registers.PCh.Set((byte)Convert.ToInt16(txtPCh.Text, 16));
-            md.cpu.registers.PCl.Set((byte)Convert.ToInt16(txtPCl.Text, 16));
-
-
-            md.cpu.registers.MSWh.Set((byte)Convert.ToInt16(txtMSWh.Text, 16));
-            md.cpu.registers.MSWl.Set((byte)Convert.ToInt16(txtMSWl.Text, 16));
-
-            md.cpu.registers.PTB.Set((byte)Convert.ToInt16(txtPTB.Text, 16));
-
-
-            md.cpu.registers.TDRh.Set((byte)Convert.ToInt16(txtTDRh.Text, 16));
-            md.cpu.registers.TDRl.Set((byte)Convert.ToInt16(txtTDRl.Text, 16));
-
-            md.cpu.registers.INT_MASKS.Set((byte)Convert.ToInt16(txtIntMasks.Text, 16));
-
-
-            md.cpu.registers.MARh.Set((byte)Convert.ToInt16(txtMARh.Text, 16));
-            md.cpu.registers.MARl.Set((byte)Convert.ToInt16(txtMARl.Text, 16));
-
-            md.cpu.registers.MDRh.Set((byte)Convert.ToInt16(txtMDRh.Text, 16));
-            md.cpu.registers.MDRl.Set((byte)Convert.ToInt16(txtMDRl.Text, 16));
-
-
-            md.RunMicroStep();
-            txtMemoryDump.Text = md.cpu.memory.GetMainMemory(md.cpu.registers);
-
-
-            txtAh.Text = md.cpu.registers.Ah.Value().ToString("X2").PadLeft(2, '0');
-            txtAl.Text = md.cpu.registers.Al.Value().ToString("X2").PadLeft(2, '0');
-
-            txtBh.Text = md.cpu.registers.Bh.Value().ToString("X2").PadLeft(2, '0');
-            txtBl.Text = md.cpu.registers.Bl.Value().ToString("X2").PadLeft(2, '0');
-
-            txtCh.Text = md.cpu.registers.Ch.Value().ToString("X2").PadLeft(2, '0');
-            txtCl.Text = md.cpu.registers.Cl.Value().ToString("X2").PadLeft(2, '0');
-
-            txtDh.Text = md.cpu.registers.Dh.Value().ToString("X2").PadLeft(2, '0');
-            txtDl.Text = md.cpu.registers.Dl.Value().ToString("X2").PadLeft(2, '0');
-
-            txtGh.Text = md.cpu.registers.Gh.Value().ToString("X2").PadLeft(2, '0');
-            txtGl.Text = md.cpu.registers.Gl.Value().ToString("X2").PadLeft(2, '0');
-
-
-            txtBPh.Text = md.cpu.registers.BPh.Value().ToString("X2").PadLeft(2, '0');
-            txtBPl.Text = md.cpu.registers.BPl.Value().ToString("X2").PadLeft(2, '0');
-
-            txtSPh.Text = md.cpu.registers.SPh.Value().ToString("X2").PadLeft(2, '0');
-            txtSPl.Text = md.cpu.registers.SPl.Value().ToString("X2").PadLeft(2, '0');
-
-            txtSSPh.Text = md.cpu.registers.SSPh.Value().ToString("X2").PadLeft(2, '0');
-            txtSSPl.Text = md.cpu.registers.SSPl.Value().ToString("X2").PadLeft(2, '0');
-
-
-            txtSIh.Text = md.cpu.registers.SIh.Value().ToString("X2").PadLeft(2, '0');
-            txtSIl.Text = md.cpu.registers.SIl.Value().ToString("X2").PadLeft(2, '0');
-
-            txtDIh.Text = md.cpu.registers.DIh.Value().ToString("X2").PadLeft(2, '0');
-            txtDIl.Text = md.cpu.registers.DIl.Value().ToString("X2").PadLeft(2, '0');
-
-            txtPCh.Text = md.cpu.registers.PCh.Value().ToString("X2").PadLeft(2, '0');
-            txtPCl.Text = md.cpu.registers.PCl.Value().ToString("X2").PadLeft(2, '0');
-
-
-            txtMSWh.Text = md.cpu.registers.MSWh.Value().ToString("X2").PadLeft(2, '0');
-            txtMSWl.Text = md.cpu.registers.MSWl.Value().ToString("X2").PadLeft(2, '0');
-
-            txtPTB.Text = md.cpu.registers.PTB.Value().ToString("X2").PadLeft(2, '0');
-
-
-            txtTDRh.Text = md.cpu.registers.TDRh.Value().ToString("X2").PadLeft(2, '0');
-            txtTDRl.Text = md.cpu.registers.TDRl.Value().ToString("X2").PadLeft(2, '0');
-
-            txtIntMasks.Text = md.cpu.registers.INT_MASKS.Value().ToString("X2").PadLeft(2, '0');
-
-
-            txtMARh.Text = md.cpu.registers.MARh.Value().ToString("X2").PadLeft(2, '0');
-            txtMARl.Text = md.cpu.registers.MARl.Value().ToString("X2").PadLeft(2, '0');
-
-            txtMDRh.Text = md.cpu.registers.MDRh.Value().ToString("X2").PadLeft(2, '0');
-            txtMDRl.Text = md.cpu.registers.MDRl.Value().ToString("X2").PadLeft(2, '0');
-
-            btnDbgStep.Enabled = true;
+            try
+            {
+                debug_regs_to_machine();
+                md.Step();
+                debug_machine_to_regs();
+            }
+            finally { btnDbgStep.Enabled = true; }
         }
 
         private void btnSyncRoms_Click(object sender, EventArgs e)
         {
-
-            txtCyclesLog.Text = "Loading microcode\r\n";
-            md.cpu.microcode.rom.rom_desc = rommgr.ExportRomDesc();
-            md.cpu.microcode.rom.roms = rommgr.ExportRoms();
-            txtCyclesLog.Text += "Roms Loaded\r\n";
+            if (md.Log == null) debug_init();
+            txtCyclesLog.Text = "Carregando o microcodigo do editor\r\n";
+            md.RomDesc = rommgr.ExportRomDesc();
+            md.LoadRoms(rommgr.ExportRoms());
+            txtCyclesLog.AppendText("ROMs carregadas\r\n");
         }
 
         private void btnClearLog_Click(object sender, EventArgs e)
@@ -2194,4 +1854,3 @@ namespace baffa1_mce
         }
     }
 }
-

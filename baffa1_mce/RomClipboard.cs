@@ -49,6 +49,7 @@ namespace baffa1_mce
                 clipboard[j][11] = rom.ROMS[11][i];
                 clipboard[j][12] = rom.ROMS[12][i];
                 clipboard[j][13] = rom.ROMS[13][i];
+                clipboard[j][14] = rom.ROMS[14][i];
                 j++;
             }
         }
@@ -78,6 +79,7 @@ namespace baffa1_mce
                 rom.ROMS[11][j] = rom.ROMS[11][i];
                 rom.ROMS[12][j] = rom.ROMS[12][i];
                 rom.ROMS[13][j] = rom.ROMS[13][i];
+                rom.ROMS[14][j] = rom.ROMS[14][i];
                 j++;
             }
 
@@ -99,6 +101,7 @@ namespace baffa1_mce
                 rom.ROMS[11][i] = clipboard[j][11];
                 rom.ROMS[12][i] = clipboard[j][12];
                 rom.ROMS[13][i] = clipboard[j][13];
+                rom.ROMS[14][i] = clipboard[j][14];
                 j++;
             }
         }
@@ -143,6 +146,7 @@ namespace baffa1_mce
                 clipboard[i][11] = rom.ROMS[11][i];
                 clipboard[i][12] = rom.ROMS[12][i];
                 clipboard[i][13] = rom.ROMS[13][i];
+                clipboard[i][14] = rom.ROMS[14][i];
             }
         }
 
@@ -167,6 +171,7 @@ namespace baffa1_mce
                 rom.ROMS[11][i] = clipboard[i - (from2 - from1)][11];
                 rom.ROMS[12][i] = clipboard[i - (from2 - from1)][12];
                 rom.ROMS[13][i] = clipboard[i - (from2 - from1)][13];
+                rom.ROMS[14][i] = clipboard[i - (from2 - from1)][14];
             }
         }
 
@@ -214,6 +219,7 @@ namespace baffa1_mce
                 clipboard[i][11] = rom.ROMS[11][i];
                 clipboard[i][12] = rom.ROMS[12][i];
                 clipboard[i][13] = rom.ROMS[13][i];
+                clipboard[i][14] = rom.ROMS[14][i];
 
                 rom.ResetLists(i);
             }
@@ -237,6 +243,7 @@ namespace baffa1_mce
                 rom.ROMS[11][i + amount] = clipboard[i][11];
                 rom.ROMS[12][i + amount] = clipboard[i][12];
                 rom.ROMS[13][i + amount] = clipboard[i][13];
+                rom.ROMS[14][i + amount] = clipboard[i][14];
             }
         }
 
@@ -290,6 +297,7 @@ namespace baffa1_mce
             clipboard[0][11] = rom.ROMS[11][cycle_nbr];
             clipboard[0][12] = rom.ROMS[12][cycle_nbr];
             clipboard[0][13] = rom.ROMS[13][cycle_nbr];
+            clipboard[0][14] = rom.ROMS[14][cycle_nbr];
 
             rom.ROMS[0][cycle_nbr - 1] = clipboard[0][0];
             rom.ROMS[1][cycle_nbr - 1] = clipboard[0][1];
@@ -305,6 +313,7 @@ namespace baffa1_mce
             rom.ROMS[11][cycle_nbr - 1] = clipboard[0][11];
             rom.ROMS[12][cycle_nbr - 1] = clipboard[0][12];
             rom.ROMS[13][cycle_nbr - 1] = clipboard[0][13];
+            rom.ROMS[14][cycle_nbr - 1] = clipboard[0][14];
 
             rom.info[cycle_nbr - 1] = rom.info[cycle_nbr];
             rom.info[cycle_nbr] = "";
@@ -330,6 +339,7 @@ namespace baffa1_mce
             clipboard[0][11] = rom.ROMS[11][cycle_nbr];
             clipboard[0][12] = rom.ROMS[12][cycle_nbr];
             clipboard[0][13] = rom.ROMS[13][cycle_nbr];
+            clipboard[0][14] = rom.ROMS[14][cycle_nbr];
 
             rom.ROMS[0][cycle_nbr + 1] = clipboard[0][0];
             rom.ROMS[1][cycle_nbr + 1] = clipboard[0][1];
@@ -345,6 +355,7 @@ namespace baffa1_mce
             rom.ROMS[11][cycle_nbr + 1] = clipboard[0][11];
             rom.ROMS[12][cycle_nbr + 1] = clipboard[0][12];
             rom.ROMS[13][cycle_nbr + 1] = clipboard[0][13];
+            rom.ROMS[14][cycle_nbr + 1] = clipboard[0][14];
 
             rom.info[cycle_nbr + 1] = rom.info[cycle_nbr];
             rom.info[cycle_nbr] = "";
