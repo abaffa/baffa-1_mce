@@ -1,63 +1,103 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
-using System.Runtime.InteropServices;
 using System.Text;
-using System.Threading.Tasks;
 
 namespace baffa1_mce
 {
+    /// <summary>
+    /// Arquivo .ini simples ([secao] / chave=valor), lido e gravado em C# puro.
+    /// Substitui GetPrivateProfileString/WritePrivateProfileString (kernel32), que so existem no Windows,
+    /// mantendo o mesmo formato de config.ini.
+    /// </summary>
     public class IniFile
     {
         public string path;
-        // string Path = System.Environment.CurrentDirectory+"\\"+"ConfigFile.ini";
 
-        [DllImport("kernel32")]
-        private static extern long WritePrivateProfileString(string section,
-            string key, string val, string filePath);
-        [DllImport("kernel32")]
-        private static extern int GetPrivateProfileString(string section,
-                 string key, string def, StringBuilder retVal,
-            int size, string filePath);
         public IniFile(string Path)
         {
             path = Path;
         }
 
+        List<string> ReadLines()
+        {
+            try
+            {
+                if (File.Exists(path)) return new List<string>(File.ReadAllLines(path, Encoding.Default));
+            }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+            return new List<string>();
+        }
+
+        static bool IsSection(string line, out string name)
+        {
+            string t = line.Trim();
+            name = null;
+            if (t.StartsWith("[") && t.EndsWith("]")) { name = t.Substring(1, t.Length - 2).Trim(); return true; }
+            return false;
+        }
+
         public void IniWriteValue(string Section, string Key, string Value)
         {
-            WritePrivateProfileString(Section, Key, Value, this.path);
+            List<string> lines = ReadLines();
+            bool inSection = false;
+            int lastInSection = -1;
+            for (int i = 0; i < lines.Count; i++)
+            {
+                string sec;
+                if (IsSection(lines[i], out sec))
+                {
+                    inSection = string.Equals(sec, Section, StringComparison.OrdinalIgnoreCase);
+                    if (inSection) lastInSection = i;
+                    continue;
+                }
+                if (!inSection) continue;
+                if (lines[i].Trim() != "") lastInSection = i;
+                int eq = lines[i].IndexOf('=');
+                if (eq > 0 && string.Equals(lines[i].Substring(0, eq).Trim(), Key, StringComparison.OrdinalIgnoreCase))
+                {
+                    lines[i] = Key + "=" + Value;
+                    Save(lines);
+                    return;
+                }
+            }
+            if (lastInSection < 0)
+            {
+                if (lines.Count > 0 && lines[lines.Count - 1].Trim() != "") lines.Add("");
+                lines.Add("[" + Section + "]");
+                lines.Add(Key + "=" + Value);
+            }
+            else lines.Insert(lastInSection + 1, Key + "=" + Value);
+            Save(lines);
+        }
+
+        void Save(List<string> lines)
+        {
+            try { File.WriteAllLines(path, lines.ToArray(), Encoding.Default); }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
         }
 
         public string IniReadValue(string Section, string Key)
         {
-            StringBuilder temp = new StringBuilder(255);
-            int i = GetPrivateProfileString(Section, Key, "", temp,
-                                            255, this.path);
-            return temp.ToString();
-
+            string current = null;
+            foreach (string line in ReadLines())
+            {
+                string sec;
+                if (IsSection(line, out sec)) { current = sec; continue; }
+                if (!string.Equals(current, Section, StringComparison.OrdinalIgnoreCase)) continue;
+                string t = line.TrimStart();
+                if (t.StartsWith(";") || t.StartsWith("#")) continue;
+                int eq = line.IndexOf('=');
+                if (eq > 0 && string.Equals(line.Substring(0, eq).Trim(), Key, StringComparison.OrdinalIgnoreCase))
+                {
+                    string v = line.Substring(eq + 1).Trim();
+                    if (v.Length >= 2 && v.StartsWith("\"") && v.EndsWith("\"")) v = v.Substring(1, v.Length - 2);
+                    return v;
+                }
+            }
+            return "";
         }
     }
-
-    /*
-    //In mail Class
-    public string ReadConfig(string section, string key)
-    {
-        string retVal = string.Empty;
-        string bankname = string.Empty;
-        string basePath = System.Environment.CurrentDirectory + "\\" + "Settings";
-        IniFile ini = new IniFile(basePath + "\\" + "ConfigFile.ini");
-        if (!Directory.Exists(basePath))
-        {
-            Directory.CreateDirectory(basePath);
-            ini.IniWriteValue("DefaultNames", "default1", "2");
-            ini.IniWriteValue("DefaultNames", "default2", "1");
-
-        }
-        retVal = ini.IniReadValue(section, key);
-        return retVal;
-    }
-    */
-
 }

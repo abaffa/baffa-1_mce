@@ -54,9 +54,13 @@ namespace baffa1_mce
         public static int StrToInt(String s)
         {
             int ret = 0;
+            s = (s ?? "").Trim();
             try
             {
-                ret = int.Parse(s);
+                if (s.StartsWith("0x", StringComparison.OrdinalIgnoreCase))
+                    ret = Convert.ToInt32(s.Substring(2), 16);
+                else
+                    ret = int.Parse(s);
             }
             catch { }
             return ret;
@@ -80,11 +84,10 @@ namespace baffa1_mce
 
         public static String GetStringFromByteArray(byte[] fileBytes2, int start, int max)
         {
-            String ret = "";
-            for (int i = 0; i < max && fileBytes2[start + i] != 0x00; i++)
-                ret += Convert.ToChar(fileBytes2[start + i]);
-
-            return ret.Trim('\0');
+            if (start >= fileBytes2.Length) return "";
+            int len = 0;
+            while (len < max && start + len < fileBytes2.Length && fileBytes2[start + len] != 0x00) len++;
+            return Encoding.GetEncoding(28591).GetString(fileBytes2, start, len);
         }
 
     }

@@ -17,6 +17,8 @@ namespace baffa1_mce
         public const int TOTAL_CYCLES = CYCLES_PER_INSTR * NBR_INSTRUCTIONS;
 
         public const int STRING_LEN = 256;
+        public const int DESC_SIZE = NBR_INSTRUCTIONS * CYCLES_PER_INSTR * 256 + NBR_INSTRUCTIONS * 256;
+        static readonly Encoding Latin1 = Encoding.GetEncoding(28591);
         public const int INFO_LEN = 256;
 
         public byte[][] ROMS = new byte[NBR_ROMS][];
@@ -61,7 +63,7 @@ namespace baffa1_mce
             ROMS[7][cycle] = 0xF0;
             ROMS[8][cycle] = 0x8F;
             ROMS[9][cycle] = 0xFF;
-            ROMS[10][cycle] = 0xFF;
+            ROMS[10][cycle] = 0x7F;     // *_WRT inativos; U_ESCAPE_1 (bit 7) = 0
             ROMS[11][cycle] = 0x47;
             ROMS[12][cycle] = 0xC0;
             ROMS[13][cycle] = 0;
@@ -77,79 +79,73 @@ namespace baffa1_mce
 
 
 
-        public bool Read(string filename)
+        /// <summary>Nome base do conjunto: "rom" (descricoes) + rom0..rom14. Aceita tambem que se abra um dos romN.</summary>
+        public static string BaseName(string filename)
         {
-
-            if (File.Exists(filename))
-            {
-                string name = "";
-                int i, j, k;
-
-                current_filename = filename;
-                if (current_filename.LastIndexOf("\\") > -1)
-                    working_folder = current_filename.Substring(0, current_filename.LastIndexOf("\\"));
-                else
-                    working_folder = System.Environment.CurrentDirectory;
-
-
-                byte[] fileBytes2 = File.ReadAllBytes(filename);
-
-                j = 0;
-                i = 0;
-
-                for (i = 0; i < NBR_INSTRUCTIONS * CYCLES_PER_INSTR * INFO_LEN; i = i + INFO_LEN)
-                {
-                    info[j++] = Utils.GetStringFromByteArray(fileBytes2, i, INFO_LEN);
-                }
-                j = 0;
-                k = 0;
-                for (k = 0; k < NBR_INSTRUCTIONS * STRING_LEN; k = k + STRING_LEN)
-                {
-                    instr_names[j++] = Utils.GetStringFromByteArray(fileBytes2, i + k, STRING_LEN);
-                }
-
-                for (i = 0; i < NBR_ROMS; i++)
-                {
-                    name = filename;
-                    name = name + i.ToString();
-
-                    byte[] fileBytes = File.ReadAllBytes(name);
-                    j = 0;
-                    foreach (byte b in fileBytes)
-                    {
-                        ROMS[i][j] = b;
-                        j++;
-                    }
-
-
-                }
-
-                return true;
-            }
-            return false;
+            string dir = Path.GetDirectoryName(filename);
+            string name = Path.GetFileName(filename);
+            Match m = Regex.Match(name, @"^(.*rom)(\d{1,2})$", RegexOptions.IgnoreCase);
+            if (m.Success && File.Exists(Path.Combine(dir ?? "", m.Groups[1].Value + "0"))) name = m.Groups[1].Value;
+            return string.IsNullOrEmpty(dir) ? name : Path.Combine(dir, name);
         }
 
+        void SetFolder(string filename)
+        {
+            current_filename = filename;
+            string dir = Path.GetDirectoryName(Path.GetFullPath(filename));
+            working_folder = string.IsNullOrEmpty(dir) ? System.Environment.CurrentDirectory : dir;
+        }
+
+        public bool Read(string filename)
+        {
+            filename = BaseName(filename);
+            for (int i = 0; i < NBR_ROMS; i++)
+                if (!File.Exists(filename + i.ToString())) return false;
+
+            SetFolder(filename);
+            Clear();
+            New();
+
+            // Descricoes: 16384 x 256 bytes + 256 nomes x 256 bytes. Sem o arquivo, comeca vazio.
+            if (File.Exists(filename))
+            {
+                byte[] desc = File.ReadAllBytes(filename);
+                for (int j = 0; j < NBR_INSTRUCTIONS * CYCLES_PER_INSTR; j++)
+                    info[j] = Utils.GetStringFromByteArray(desc, j * INFO_LEN, INFO_LEN);
+                int names = NBR_INSTRUCTIONS * CYCLES_PER_INSTR * INFO_LEN;
+                for (int j = 0; j < NBR_INSTRUCTIONS; j++)
+                    instr_names[j] = Utils.GetStringFromByteArray(desc, names + j * STRING_LEN, STRING_LEN);
+            }
+
+            // ROMs: so os primeiros 16K de cada 27512 sao usados (A14/A15 em GND)
+            for (int i = 0; i < NBR_ROMS; i++)
+            {
+                byte[] fileBytes = File.ReadAllBytes(filename + i.ToString());
+                int n = Math.Min(fileBytes.Length, TOTAL_CYCLES);
+                Array.Copy(fileBytes, ROMS[i], n);
+                for (int j = n; j < TOTAL_CYCLES; j++) ROMS[i][j] = 0xFF;
+            }
+            return true;
+        }
+
+        static byte[] Fixed(string s, int len)
+        {
+            byte[] b = new byte[len];
+            if (s == null) return b;
+            byte[] t = Latin1.GetBytes(s);
+            Array.Copy(t, b, Math.Min(t.Length, len - 1));     // sempre termina em 0
+            return b;
+        }
 
         public byte[] ExportRomDesc()
         {
-            ASCIIEncoding _asiiencode = new ASCIIEncoding();
-            MemoryStream binWriter;
-            using (binWriter = new MemoryStream())
-            {
-                for (int i = 0; i < NBR_INSTRUCTIONS * CYCLES_PER_INSTR; i++)  //NBR_INSTRUCTIONS * CYCLES_PER_INSTR * STRING_LEN
-                {
-                    byte[] bytes = Encoding.ASCII.GetBytes(info[i].PadRight(STRING_LEN, '\0'));
-                    binWriter.Write(bytes, 0, bytes.Length);
-                }
-
-                for (int i = 0; i < NBR_INSTRUCTIONS; i++) //NBR_INSTRUCTIONS * STRING_LEN
-                {
-                    byte[] bytes = Encoding.ASCII.GetBytes(instr_names[i].PadRight(STRING_LEN, '\0'));
-                    binWriter.Write(bytes, 0, bytes.Length);
-                }
-            }
-
-            return binWriter.ToArray();
+            byte[] d = new byte[DESC_SIZE];
+            for (int i = 0; i < NBR_INSTRUCTIONS * CYCLES_PER_INSTR; i++)
+                Array.Copy(Fixed(info[i], STRING_LEN), 0, d, i * STRING_LEN, STRING_LEN);
+            int names = NBR_INSTRUCTIONS * CYCLES_PER_INSTR * STRING_LEN;
+            for (int i = 0; i < NBR_INSTRUCTIONS; i++)
+                Array.Copy(Fixed(instr_names[i], STRING_LEN), 0, d, names + i * STRING_LEN, STRING_LEN);
+            return d;
         }
 
         public byte[][] ExportRoms()
@@ -160,64 +156,20 @@ namespace baffa1_mce
 
         public bool Write(string filename)
         {
+            filename = BaseName(filename);
+            SetFolder(filename);
 
-            string name = "";
-
-            name = filename;
-            current_filename = filename;
-            if (current_filename.LastIndexOf("\\") > -1)
-                working_folder = current_filename.Substring(0, current_filename.LastIndexOf("\\"));
-            else
-                working_folder = System.Environment.CurrentDirectory;
-
-            ASCIIEncoding _asiiencode = new ASCIIEncoding();
-
-            using (BinaryWriter binWriter = new BinaryWriter(File.Open(filename, FileMode.Create)))
-            {
-                for (int i = 0; i < NBR_INSTRUCTIONS * CYCLES_PER_INSTR; i++)  //NBR_INSTRUCTIONS * CYCLES_PER_INSTR * STRING_LEN
-                {
-                    byte[] bytes = Encoding.ASCII.GetBytes(info[i].PadRight(STRING_LEN, '\0'));
-                    binWriter.Write(bytes);
-                }
-
-                for (int i = 0; i < NBR_INSTRUCTIONS; i++) //NBR_INSTRUCTIONS * STRING_LEN
-                {
-                    byte[] bytes = Encoding.ASCII.GetBytes(instr_names[i].PadRight(STRING_LEN, '\0'));
-                    binWriter.Write(bytes);
-                }
-            }
-
+            File.WriteAllBytes(filename, ExportRomDesc());
             for (int j = 0; j < NBR_ROMS; j++)
-            {
-                name = filename;
-                name = name + j.ToString();
+                File.WriteAllBytes(filename + j.ToString(), ROMS[j]);
 
-                using (BinaryWriter binWriter = new BinaryWriter(File.Open(name, FileMode.Create)))
-                {
-                    for (int i = 0; i < NBR_INSTRUCTIONS * CYCLES_PER_INSTR; i++)
-
-                        binWriter.Write(ROMS[j][i]);
-                }
-
-            }
-
-
-            using (StreamWriter sw = new StreamWriter(working_folder.Trim('\\') + "\\opcode_list.txt", false))
+            using (StreamWriter sw = new StreamWriter(Path.Combine(working_folder, "opcode_list.txt"), false))
             {
                 foreach (InstructionItem i in InstructionList().OrderBy(p => p.OpCode.Length))
-                {
                     sw.WriteLine(i.InstructionCode());
-                }
             }
-
-            if (File.Exists(filename))
-                return true;
-
-            return false;
+            return File.Exists(filename);
         }
-
-
-
 
         public List<InstructionItem> InstructionList()
         {
